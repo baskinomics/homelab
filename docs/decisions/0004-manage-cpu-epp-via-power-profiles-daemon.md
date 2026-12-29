@@ -1,5 +1,5 @@
 ---
-status: "proposed"
+status: "accepted"
 date: 2026-12-29
 decision-makers: repository maintainers
 ---
@@ -10,7 +10,7 @@ decision-makers: repository maintainers
 
 This workstation runs an AMD Ryzen 9 7950X3D with `amd-pstate-epp` (`active`, `prefcore=enabled`), `amd_x3d_mode=frequency`, and the COSMIC desktop with `power-profiles-daemon` (`0.30-3`). Its persisted state at `/var/lib/power-profiles-daemon/state.ini` is currently `Profile=power-saver`, which sets `energy_performance_preference=power` and per-CPU `boost=0`. This caps cores at `4.20 GHz` (`scaling_max_freq=4201000` kHz) instead of `5.76 GHz` (`amd_pstate_max_freq=5763356` kHz) and neutralizes `amd_x3d_mode=frequency`.
 
-Separately, [`epp.sh`](../../epp.sh) in this repository defines a boot-time oneshot systemd unit (`epp-performance.service`) that writes `performance` directly into `/sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference`. Installing that unit alongside `power-profiles-daemon` creates a dual-writer conflict where desktop profile changes and boot ordering race over sysfs state.
+Separately, the retired `epp.sh` script in this repository defined a boot-time oneshot systemd unit (`epp-performance.service`) that wrote `performance` directly into `/sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference`. Installing that unit alongside `power-profiles-daemon` creates a dual-writer conflict where desktop profile changes and boot ordering race over sysfs state.
 
 Which component should own AMD P-State EPP and CPU boost configuration?
 
@@ -23,13 +23,13 @@ Which component should own AMD P-State EPP and CPU boost configuration?
 
 ## Considered Options
 
-* Standardize on `power-profiles-daemon` (`balanced` or `performance` profile) as the single owner, and retire [`epp.sh`](../../epp.sh)
-* Install `epp-performance.service` from [`epp.sh`](../../epp.sh) alongside `power-profiles-daemon`
+* Standardize on `power-profiles-daemon` (`balanced` or `performance` profile) as the single owner, and retire `epp.sh`
+* Install `epp-performance.service` from `epp.sh` alongside `power-profiles-daemon`
 * Disable/mask `power-profiles-daemon` and manage `amd-pstate-epp` exclusively via custom systemd units
 
 ## Decision Outcome
 
-Chosen option: "Standardize on `power-profiles-daemon` (`balanced` or `performance` profile) as the single owner, and retire [`epp.sh`](../../epp.sh)", because it eliminates dual-writer conflicts with COSMIC desktop integration, restores full `5.76 GHz` boost and X3D frequency scheduling immediately, and allows on-demand profile switching without fighting sysfs.
+Chosen option: "Standardize on `power-profiles-daemon` (`balanced` or `performance` profile) as the single owner, and retire `epp.sh`", because it eliminates dual-writer conflicts with COSMIC desktop integration, restores full `5.76 GHz` boost and X3D frequency scheduling immediately, and allows on-demand profile switching without fighting sysfs.
 
 ### Consequences
 
@@ -75,6 +75,6 @@ Manage `energy_performance_preference` and `boost` purely through repository-man
 
 ## More Information
 
-* Legacy script proposed for retirement: [`epp.sh`](../../epp.sh)
+* Legacy script retired: `epp.sh` (removed from repository)
 * Observed host state before change: `/var/lib/power-profiles-daemon/state.ini` (`Profile=power-saver`, `CpuDriver=amd_pstate`, `PlatformDriver=placeholder`)
 * CPU driver details: `amd-pstate-epp` (`active`, `prefcore=enabled`), `amd_x3d_mode=frequency`
