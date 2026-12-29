@@ -10,7 +10,7 @@ decision-makers: repository maintainers
 
 Local Mixture-of-Experts (MoE) LLM inference on this workstation (for example, `NemoChonk-Nano-95B-A7B-Preview-GGUF` served via Unsloth Studio in [`opencode.json`](../../opencode.json)) spills from the RTX 4090 (24 GiB VRAM) into 64 GiB DDR5 RAM using `mmap`.
 
-Although `/etc/sysctl.d/99-llm-mmap.conf` sets `vm.swappiness=10`, CachyOS's `/usr/lib/udev/rules.d/30-zram.rules` (line 13) fires *after* `systemd-sysctl` when `zram0` initializes and resets `vm.swappiness` to `150` on every boot. In addition, a stale `/etc/sysctl.d/99-jupiter-strata.conf` (`vm.swappiness = 1`, `vm.vfs_cache_pressure = 150`) remains on disk, and [`apply-llm-sysctl.sh`](../../apply-llm-sysctl.sh) (`vm.vfs_cache_pressure=100`) conflicts with [`vfs_cache_pressure.sh`](../../vfs_cache_pressure.sh) (`vm.vfs_cache_pressure=60`).
+Although `/etc/sysctl.d/99-llm-mmap.conf` sets `vm.swappiness=10`, CachyOS's `/usr/lib/udev/rules.d/30-zram.rules` (line 13) fires *after* `systemd-sysctl` when `zram0` initializes and resets `vm.swappiness` to `150` on every boot. In addition, a stale `/etc/sysctl.d/99-jupiter-strata.conf` (`vm.swappiness = 1`, `vm.vfs_cache_pressure = 150`) remains on disk, and [`apply-llm-sysctl.sh`](../../apply-llm-sysctl.sh) (`vm.vfs_cache_pressure=100`) previously conflicted with the retired `vfs_cache_pressure.sh` (`vm.vfs_cache_pressure=60`).
 
 How should we ensure `vm.swappiness=10` persists reliably across reboots and package upgrades without breaking `zswap` handling or leaving conflicting configuration files behind?
 
@@ -84,6 +84,6 @@ Remove `zram-generator` configuration so there is no swap device.
 
 ## More Information
 
-* Related scripts: [`apply-llm-sysctl.sh`](../../apply-llm-sysctl.sh), [`vfs_cache_pressure.sh`](../../vfs_cache_pressure.sh)
+* Related scripts: [`apply-llm-sysctl.sh`](../../apply-llm-sysctl.sh) (supersedes and consolidates the retired `vfs_cache_pressure.sh`)
 * Active vendor rule: `/usr/lib/udev/rules.d/30-zram.rules` (line 13)
 * Stale config observed on host: `/etc/sysctl.d/99-jupiter-strata.conf`
