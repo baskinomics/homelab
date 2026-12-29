@@ -27,4 +27,4 @@ Write a new ADR when a change satisfies all three criteria:
 | [0003](0003-detect-cachyos-kernel-updates-via-package-diff.md) | Detect CachyOS kernel updates via pacman package version diff | `accepted` | 2026-12-29 |
 | [0004](0004-manage-cpu-epp-via-power-profiles-daemon.md) | Manage AMD P-State EPP and CPU boost via power-profiles-daemon | `accepted` | 2026-12-29 |
 | [0005](0005-force-bind-nct6775-for-asus-b650-sensors.md) | Force-bind nct6775 with force_id=0xd420 for ASUS TUF B650 sensors | `accepted` | 2026-12-29 |
-| [0006](0006-tune-snapper-retention-and-enable-btrfs-scrub.md) | Tune Snapper snapshot retention and enable monthly Btrfs scrub | `proposed` | 2026-12-29 |
+| [0006](0006-tune-snapper-retention-and-enable-btrfs-scrub.md) | Tune Snapper snapshot retention and enable monthly Btrfs scrub | `accepted` | 2026-12-29 |
