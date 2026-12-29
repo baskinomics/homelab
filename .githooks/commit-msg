@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Validate commit messages against Conventional Commits v1.0.0:
+# https://www.conventionalcommits.org/en/v1.0.0/
+set -euo pipefail
+
+if [[ $# -lt 1 || ! -f "$1" ]]; then
+    echo "ERROR: commit-msg hook requires a valid message file path." >&2
+    exit 1
+fi
+
+msg_file="$1"
+
+# Strip Git scissor section onward and drop '#'-prefixed comment lines,
+# preserving blank lines so we can verify blank-line separation after the header.
+cleaned=()
+while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ "$line" == "# ------------------------ >8 ------------------------" ]]; then
+        break
+    fi
+    if [[ "$line" == \#* ]]; then
+        continue
+    fi
+    cleaned+=("$line")
+done < "$msg_file"
+
+# Find the first non-blank line as the header.
+header_index=-1
+header=""
+for i in "${!cleaned[@]}"; do
+    if [[ "${cleaned[$i]}" =~ [^[:space:]] ]]; then
+        header_index="$i"
+        header="${cleaned[$i]}"
+        break
+    fi
+done
+
+if (( header_index == -1 )); then
+    echo "ERROR: Commit message is empty." >&2
+    exit 1
+fi
+
+# Allow standard Git-generated messages.
+if [[ "$header" =~ ^Merge\  || "$header" =~ ^Revert\ \" || "$header" =~ ^(fixup|squash|amend)!\  ]]; then
+    exit 0
+fi
+
+# Validate Conventional Commits v1.0.0 header format.
+types='feat|fix|build|chore|ci|docs|perf|refactor|revert|style|test'
+header_regex="^(${types})(\([a-z0-9][a-z0-9._/-]*\))?(!)?: [^[:space:]].*$"
+
+if [[ ! "$header" =~ $header_regex ]]; then
+    cat >&2 <<EOF
+ERROR: Commit message does not follow Conventional Commits v1.0.0.
+
+  Header: $header
+
+Expected format:
+  <type>[optional scope][!]: <description>
+
+Allowed types:
+  feat, fix, build, chore, ci, docs, perf, refactor, revert, style, test
+
+Examples:
+  feat: add btrfs scrub timer
+  fix(update): detect linux-cachyos kernel upgrades
+  refactor(sysctl)!: override zram swappiness via udev
+
+Specification: https://www.conventionalcommits.org/en/v1.0.0/
+EOF
+    exit 1
+fi
+
+# Rule 6: If additional non-blank content follows the header, the line
+# immediately after the header must be blank.
+next_index=$((header_index + 1))
+if (( next_index < ${#cleaned[@]} )); then
+    next_line="${cleaned[$next_index]}"
+    if [[ "$next_line" =~ [^[:space:]] ]]; then
+        cat >&2 <<EOF
+ERROR: Commit message body must be separated from the header by a blank line.
+
+  Header: $header
+  Line 2: $next_line
+
+Specification: https://www.conventionalcommits.org/en/v1.0.0/
+EOF
+        exit 1
+    fi
+fi
+
+exit 0

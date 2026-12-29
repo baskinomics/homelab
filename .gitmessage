@@ -1,0 +1,24 @@
+# <type>[optional scope][!]: <description>
+#
+# Allowed types:
+#   feat     - A new feature or capability
+#   fix      - A bug fix
+#   build    - Changes affecting build, packaging, or external dependencies
+#   chore    - Maintenance tasks that do not modify runtime behavior
+#   ci       - CI/automation workflow changes
+#   docs     - Documentation changes (including ADRs)
+#   perf     - Performance improvements
+#   refactor - Code/config restructuring without changing behavior
+#   revert   - Revert a previous commit
+#   style    - Formatting or whitespace changes
+#   test     - Adding or updating tests
+#
+# Example scopes: update, sysctl, sensors, network, llm, adr
+#
+# Body (leave one blank line after header):
+# Explain what changed and why.
+#
+# Footer (optional):
+# BREAKING CHANGE: describe breaking behavior or migration steps
+#
+# Spec: https://www.conventionalcommits.org/en/v1.0.0/
