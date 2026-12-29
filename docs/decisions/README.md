@@ -23,6 +23,6 @@ Write a new ADR when a change satisfies all three criteria:
 | :--- | :--- | :--- | :--- |
 | [0000](0000-use-markdown-architectural-decision-records.md) | Use Markdown Architectural Decision Records (MADR) | `accepted` | 2026-12-29 |
 | [0001](0001-use-conventional-commits.md) | Use Conventional Commits v1.0.0 | `accepted` | 2026-12-29 |
-| [0002](0002-override-zram-swappiness-for-llm-mmap.md) | Override zram udev swappiness for local LLM mmap workloads | `proposed` | 2026-12-29 |
+| [0002](0002-override-zram-swappiness-for-llm-mmap.md) | Override zram udev swappiness for local LLM mmap workloads | `accepted` | 2026-12-29 |
 | [0003](0003-detect-cachyos-kernel-updates-via-package-diff.md) | Detect CachyOS kernel updates via pacman package version diff | `accepted` | 2026-12-29 |
 | [0004](0004-manage-cpu-epp-via-power-profiles-daemon.md) | Manage AMD P-State EPP and CPU boost via power-profiles-daemon | `accepted` | 2026-12-29 |
