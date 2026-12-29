@@ -194,12 +194,31 @@ fi
 # ---------------------------------------------------------------------------
 # Step 2: AUR packages
 # ---------------------------------------------------------------------------
+# Build a PATH for AUR builds with system paths first and Linuxbrew excluded,
+# so Homebrew toolchains (ld, nm, python3, etc.) cannot hijack makepkg builds.
+aur_build_path() {
+    local entry out="/usr/local/sbin:/usr/local/bin:/usr/bin"
+    local IFS=':'
+    for entry in $PATH; do
+        case "$entry" in
+            ""|/home/linuxbrew/*|"$HOME"/.linuxbrew/*|/usr/local/sbin|/usr/local/bin|/usr/bin)
+                continue
+                ;;
+            *)
+                out="${out}:${entry}"
+                ;;
+        esac
+    done
+    printf '%s\n' "$out"
+}
+
 if command -v paru >/dev/null 2>&1; then
     paru_args=(-Syu --noconfirm)
     if $PARU_DEVEL; then
         paru_args+=(--devel)
     fi
-    run_step "paru ${paru_args[*]}" paru "${paru_args[@]}"
+    aur_path=$(aur_build_path)
+    run_step "paru ${paru_args[*]}" env PATH="$aur_path" paru "${paru_args[@]}"
     if (( LAST_STEP_STATUS == 0 )) && step_output_has "nothing to do|nothing planned|is up to date"; then
         log "AUR: already up to date"
     fi
@@ -244,10 +263,22 @@ fi
 if $DO_CLEANUP; then
     log "--- Cleanup ---"
 
-    if orphans=$(pacman -Qtdq 2>/dev/null) && [ -n "$orphans" ]; then
+    orphan_pass=0
+    prev_orphans=""
+    while orphans=$(pacman -Qtdq 2>/dev/null) && [ -n "$orphans" ]; do
+        if [ "$orphans" = "$prev_orphans" ]; then
+            log "WARNING: Orphaned package list unchanged after removal; stopping cleanup loop."
+            break
+        fi
+        prev_orphans="$orphans"
+        orphan_pass=$((orphan_pass + 1))
         # shellcheck disable=SC2086  # intentional word splitting of package list
-        run_step "remove orphaned packages" sudo pacman -Rns --noconfirm $orphans
-    else
+        run_step "remove orphaned packages (pass ${orphan_pass})" sudo pacman -Rns --noconfirm $orphans
+        if (( LAST_STEP_STATUS != 0 )); then
+            break
+        fi
+    done
+    if (( orphan_pass == 0 )); then
         log "No orphaned packages to remove."
     fi
 
